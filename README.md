@@ -1,6 +1,6 @@
-# Spring Security Demo
+# Spring Security Demo - Защита методов
 
-Минимальное приложение для демонстрации Spring Security.
+Минимальное приложение для демонстрации Spring Security на уровне методов.
 
 ## Запуск
 1. `mvn clean spring-boot:run`
@@ -12,12 +12,18 @@
 - `GET /products/public` - доступен всем
 
 ### Защищённые (требуют логина)
-- `GET /products/secured` - доступен после входа
-- `GET /products/admin` - доступен после входа
+- `GET /products/secured` - доступен любому авторизованному
+
+### Защищённые методами
+- `GET /admin/read-info` - только роль READ (`@Secured`)
+- `GET /admin/write-info` - только роль WRITE (`@RolesAllowed`)
+- `GET /admin/write-or-delete-info` - роль WRITE или DELETE (`@PreAuthorize`)
+- `GET /admin/check-username?username=X` - только для пользователя X
 
 ## Учётные данные
-- **Логин:** `user`
-- **Пароль:** `password`
+- **reader / reader** - роль READ
+- **writer / writer** - роль WRITE
+- **deleter / deleter** - роль DELETE
 
 ## Технологии
 - Java 17

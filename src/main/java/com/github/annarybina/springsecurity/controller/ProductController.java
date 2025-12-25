@@ -15,11 +15,6 @@ public class ProductController {
 
     @GetMapping("/secured")
     public String securedEndpoint() {
-        return "Это защищённый endpoint - доступен только после авторизации";
-    }
-
-    @GetMapping("/admin")
-    public String adminEndpoint() {
-        return "Это endpoint для администратора";
+        return "Это защищённый endpoint - доступен после авторизации";
     }
 }

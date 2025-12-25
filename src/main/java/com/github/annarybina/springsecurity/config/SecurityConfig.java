@@ -2,6 +2,7 @@ package com.github.annarybina.springsecurity.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -14,14 +15,19 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
+@EnableMethodSecurity(
+        securedEnabled = true,   // для @Secured
+        jsr250Enabled = true,    // для @RolesAllowed
+        prePostEnabled = true    // для @PreAuthorize
+)
 public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(authz -> authz
-                        .requestMatchers("/products/public").permitAll()  // Открытый endpoint
-                        .anyRequest().authenticated()                     // Все остальные защищены
+                        .requestMatchers("/products/public").permitAll()
+                        .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .defaultSuccessUrl("/products/secured", true)
@@ -37,13 +43,25 @@ public class SecurityConfig {
 
     @Bean
     public UserDetailsService userDetailsService() {
-        UserDetails user = User.builder()
-                .username("user")
-                .password(passwordEncoder().encode("password"))
-                .roles("USER")
+        UserDetails reader = User.builder()
+                .username("reader")
+                .password(passwordEncoder().encode("reader"))
+                .roles("READ")
                 .build();
 
-        return new InMemoryUserDetailsManager(user);
+        UserDetails writer = User.builder()
+                .username("writer")
+                .password(passwordEncoder().encode("writer"))
+                .roles("WRITE")
+                .build();
+
+        UserDetails deleter = User.builder()
+                .username("deleter")
+                .password(passwordEncoder().encode("deleter"))
+                .roles("DELETE")
+                .build();
+
+        return new InMemoryUserDetailsManager(reader, writer, deleter);
     }
 
     @Bean
